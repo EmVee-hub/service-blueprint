@@ -11,8 +11,8 @@ a schedule, by the GitOps repos:
 | Repo | Deploys to | Checks running images with | Guide |
 |---|---|---|---|
 | `service-blueprint` (this repo) | builds and publishes the image | Grype, before publishing | this page |
-| `argocd-tf-defender` | AKS, via Argo CD | Defender for Cloud (`aks-image-scan`) | `docs/install-running-image-scan.md` in that repo |
-| `argocd-tf-aws` | EKS, via Argo CD | Amazon Inspector (`eks-image-scan`) | `docs/install-running-image-scan.md` in that repo |
+| `argocd-tf-defender` | AKS, via Argo CD | Grype + VEX, daily (`running-image-scan`) | `docs/install-running-image-scan.md` in that repo |
+| `argocd-tf-aws` | EKS, via Argo CD | Grype + VEX, daily (`running-image-scan`) | `docs/install-running-image-scan.md` in that repo |
 
 ```mermaid
 flowchart LR
@@ -24,11 +24,12 @@ flowchart LR
   P -->|"PR: new image digest"| GW["argocd-tf-aws"]
   GA -->|Argo CD sync| AKS[(AKS)]
   GW -->|Argo CD sync| EKS[(EKS)]
-  AKS -.->|"daily: aks-image-scan<br/>(Defender for Cloud)"| GA
-  EKS -.->|"daily: eks-image-scan<br/>(Inspector)"| GW
+  AKS -.->|"daily: running-image-scan<br/>(Grype + VEX)"| GA
+  EKS -.->|"daily: running-image-scan<br/>(Grype + VEX)"| GW
 ```
 
-Both checks use the same policy (CISA BOD 26-04 + EPSS + OpenVEX) and give
+Both checks use the same scanner (Grype), the same OpenVEX format and the
+same policy (CISA BOD 26-04 + EPSS), and give
 the same ALLOW / BLOCK / REVIEW_REQUIRED result. The pre-deploy gate stops a
 bad image from being published. The running scan catches CVEs published
 after the image was deployed, and images that never went through this gate.
