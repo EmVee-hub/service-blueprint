@@ -5,6 +5,9 @@ sample Dockerfile and add the application's real source code and tests.
 
 ## Connect to the central action
 
+Step-by-step install guide, including publishing by digest and handing the
+image to the GitOps repos: [docs/install-security-scan.md](docs/install-security-scan.md).
+
 1. Use the shared `EmVee-hub/github-actions` PoC security action.
 2. `.github/workflows/ci.yml` uses the reviewed immutable action commit
    `1183ca0651c01dfa3ef199b722437628c0cdd721`. Update this pin
