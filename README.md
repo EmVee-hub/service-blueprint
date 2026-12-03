@@ -5,6 +5,9 @@ sample Dockerfile and add the application's real source code and tests.
 
 ## Connect to the central action
 
+Step-by-step install guide, including publishing by digest and handing the
+image to the GitOps repos: [docs/install-security-scan.md](docs/install-security-scan.md).
+
 1. Use the shared `EmVee-hub/github-actions` PoC security action.
 2. `.github/workflows/ci.yml` uses the reviewed immutable action commit
    `1183ca0651c01dfa3ef199b722437628c0cdd721`. Update this pin
@@ -22,7 +25,7 @@ sample Dockerfile and add the application's real source code and tests.
 - Publishing to ACR/ECR or GitOps promotion.
 - Real application build/test steps.
 - Production digest attestation or deployment admission verification.
-- Live Defender/Inspector cloud integrations (not part of this service PoC).
+- Scanning running images (done daily by the GitOps repos, see above).
 - Full OpenVEX signature or schema validation.
 
 The CI action must run **after image build and before any production promotion**.
@@ -56,17 +59,12 @@ uploaded as Actions artifacts; the sample Dockerfile is not production code.
 Our security scope is **running AKS/EKS Pod containers only**, alongside pre-deployment
 CI/CD image scanning, including image packages and CVEs.
 
-The synthetic runtime correlation demonstration lives in the central
-[manual PoC showcase](https://github.com/EmVee-hub/github-actions/blob/main/.github/workflows/poc-showcase.yml) (select `runtime` or `all`).
-It joins Inspector/Defender evidence to confirmed RUNNING containers using
-immutable image digests and evaluates CISA BOD 26-04 + EPSS and project OpenVEX.
-Unmatched/non-running registry images, Azure VM/EC2 hosts and node OS findings
-are **not active runtime vulnerabilities**.
-
-The older service-level `demo-cloud` suite only demonstrated standalone,
-synthetic registry finding/VEX parsing without a runtime join. It is removed
-from this scaffold to prevent it being confused with the running-container
-pipeline. See the [central PoC architecture and limitations](https://github.com/EmVee-hub/github-actions/blob/main/docs/runtime-poc.md).
+Running images are rescanned daily with the **same Grype scanner, OpenVEX
+format and policy** by the shared
+[`running-image-scan`](https://github.com/EmVee-hub/github-actions/blob/main/docs/running-image-scan.md)
+action. It's installed in the GitOps repos that deploy this service:
+`argocd-tf-defender` (AKS) and `argocd-tf-aws` (EKS). See
+[docs/install-security-scan.md](docs/install-security-scan.md) for the whole flow.
 
 The normal application CI (`.github/workflows/ci.yml`) builds and scans the
 candidate image and now also runs the lightweight vulnerability showcase unit
