@@ -41,6 +41,9 @@ jobs:
       - name: Install Grype
         uses: anchore/scan-action/download-grype@e1165082ffb1fe366ebaf02d8526e7c4989ea9d2
         id: install-grype
+        with:
+          # Must match the policy action's grype-version.
+          grype-version: v0.122.1
 
       # Reviewed BOD 26-04 + post-BOD EPSS quartile policy action SHA.
       - name: Scan, apply VEX, evaluate security policy
